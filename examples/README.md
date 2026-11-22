@@ -10,6 +10,7 @@ node examples/record-operation.mjs
 node examples/verify-envelope.mjs
 node examples/export-proof-bundle.mjs
 node examples/workspace-projection.mjs
+node examples/gate-evidence-mapping.mjs
 ```
 
 Examples create a `.pactium` data directory in the working directory. Remove it between runs for a fresh state: `rm -rf .pactium`.
@@ -67,6 +68,23 @@ Records operations across multiple workspaces, queries workspace projections, an
 - `proveWorkspaceMembership()` -- prove event belongs to workspace
 - Non-membership proofs -- prove event does NOT belong to workspace
 - Workspace-scoped projection membership, not tenant or authorization isolation
+
+### 5. Gate Evidence Field Mapping
+
+**File:** [`gate-evidence-mapping.mjs`](./gate-evidence-mapping.mjs)
+
+Reference implementation of the host gate-evidence payload contract in
+[`docs/protocols/GATE-EVIDENCE-MAPPING.md`](../docs/protocols/GATE-EVIDENCE-MAPPING.md).
+Maps a Proof Envelope into a digest-only `aor.gate-evidence.v1` payload and maps
+gate decisions back into `recordOperationReceipt` inputs, so gate frameworks
+anchor evidence to Pactium proofs instead of rebuilding them.
+
+**Concepts introduced:**
+- `gateEvidenceFromEnvelope()` -- Pactium envelope/fact/material to gate evidence
+- `gateEvidenceToReceiptInput()` -- gate evidence to a canonical write input
+- `pactiumLocatorFromGateEvidence()` -- evidence back to proof locators
+- `gateEvidenceDigest()` / `validateGateEvidence()` -- integrity and schema checks
+- Redacted receipt structure: digests and references, never business values
 
 ## Key Patterns
 

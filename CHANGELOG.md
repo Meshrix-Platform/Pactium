@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `docs/protocols/GATE-EVIDENCE-MAPPING.md` specifies the `aor.gate-evidence.v1` payload schema and the bidirectional field mapping between Pactium Checkpoint/Proof Envelope receipts and host gate evidence payloads, aligning timestamps, content digests, execution epoch, and the redacted receipt structure.
+- `examples/gate-evidence-mapping.mjs` ships the reference implementation: envelope-to-evidence projection, evidence-to-receipt write input, locator extraction, payload digest, and schema validation.
+
 ## [0.8.4] - 2026-10-24
 
 ### Changed

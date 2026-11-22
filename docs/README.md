@@ -22,6 +22,7 @@ Welcome to the Pactium documentation. This index covers all maintained documenta
 | [Protocol Profile](./protocols/PROFILE.md) | Versioned protocol parameter matrix (algorithms, constants, formats) |
 | [Canonical Encoding](./protocols/CANONICAL-ENCODING.md) | Formal Pactium Canonical Value encoding rules |
 | [Trust Anchors](./protocols/TRUST-ANCHORS.md) | Production trust policy, signer rotation/revocation, quorum, witness/checkpoint metadata |
+| [Gate Evidence Mapping](./protocols/GATE-EVIDENCE-MAPPING.md) | Bidirectional field mapping between Proof Envelope/Checkpoint receipts and host gate evidence payloads |
 | [Terms](./TERM.md) | Protocol glossary with preferred and avoided vocabulary |
 
 ## Maintenance and Operations

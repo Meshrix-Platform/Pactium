@@ -28,7 +28,7 @@
 
 - root `PRODUCT.md` and `CONTEXT.md`;
 - `docs/architecture/ARCHITECTURE.md`;
-- `docs/protocols/PROTOCOLS.md`, `PROFILE.md`, `CANONICAL-ENCODING.md`, and `TRUST-ANCHORS.md`;
+- `docs/protocols/PROTOCOLS.md`, `PROFILE.md`, `CANONICAL-ENCODING.md`, `TRUST-ANCHORS.md`, and `GATE-EVIDENCE-MAPPING.md`;
 - `docs/API.md`, `TERM.md`, `FAQ.md`, and `MIGRATION.md`;
 - `SECURITY.md`.
 
