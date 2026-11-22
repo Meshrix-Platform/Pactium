@@ -290,19 +290,22 @@ async function verifyToolingSurface(files, findings) {
   // The checkout's origin must resolve to the canonical publishing
   // repository; GitHub's documented SSH-over-443 host is an alias of the
   // canonical host, so both checkout forms name the same repository.
+  // `git remote get-url` reports the effective fetch URL: it expands
+  // url.*.insteadOf rewrites and picks the URL Git actually selects,
+  // which a raw remote.origin.url config read cannot see.
   // URL userinfo is parsed through URL.hostname and the raw origin
   // string is never echoed into findings.
   const repoHostAliases = new Set([repoHost, `ssh.${repoHost}`]);
   let originHost = "";
   let originPath = "";
   try {
-    const configured = execFileSync(
+    const effective = execFileSync(
       "git",
-      ["config", "--get", "remote.origin.url"],
+      ["remote", "get-url", "origin"],
       { cwd: root, encoding: "utf8" }
     ).trim();
     // Remote helpers wrap the real transport as `helper::address`.
-    const origin = configured.replace(/^[a-z][a-z0-9+.-]*::/i, "");
+    const origin = effective.replace(/^[a-z][a-z0-9+.-]*::/i, "");
     const scp = /^[a-z][a-z0-9+.-]*:\/\//i.test(origin)
       ? null
       : origin.match(/^[^@\s]+@([^:/\s]+):(.+)$/);
@@ -327,7 +330,7 @@ async function verifyToolingSurface(files, findings) {
       findings,
       "package.json",
       "non_canonical_origin",
-      "remote.origin.url must resolve to the canonical publishing repository; a fork or unrelated checkout is not a release source."
+      "The effective origin fetch URL must resolve to the canonical publishing repository; a fork or unrelated checkout is not a release source."
     );
   }
 
