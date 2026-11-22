@@ -223,9 +223,13 @@ async function verifyToolingSurface(files, findings) {
   const expectedBin = {
     pactium: "bin/pactium.mjs"
   };
-  // The pinned publish destination is spelled as a bare hostname so audit
-  // views that redact full URLs can still verify where releases land.
+  // The pinned publish destination and the canonical publishing
+  // repository are spelled as bare hostnames so audit views that redact
+  // full URLs can still verify where releases land.
   const npmRegistryHost = "registry.npmjs.org";
+  const repoHost = "github.com";
+  const repoPath = "Meshrix-Platform/Pactium";
+  const sponsorHost = "github.com";
   const sponsorOwner = "Unka-Malloc";
   const expectedPublishConfig = {
     access: "public",
@@ -283,82 +287,91 @@ async function verifyToolingSurface(files, findings) {
     }
   }
 
-  // Every external endpoint the package metadata points at is asserted
-  // against the checkout's own configured origin (host and repository path);
-  // the publish registry stays a pinned constant. Expected values are built
-  // from bare hostnames so audit views that redact URLs can still verify
-  // where releases land. URL userinfo is parsed through URL.hostname and the
-  // raw origin string is never echoed into findings.
-  let expectedRepoHost = "";
-  let expectedRepoPath = "";
+  // The checkout's origin must resolve to the canonical publishing
+  // repository; GitHub's documented SSH-over-443 host is an alias of the
+  // canonical host, so both checkout forms name the same repository.
+  // URL userinfo is parsed through URL.hostname and the raw origin
+  // string is never echoed into findings.
+  const repoHostAliases = new Set([repoHost, `ssh.${repoHost}`]);
+  let originHost = "";
+  let originPath = "";
   try {
-    const origin = execFileSync(
+    const configured = execFileSync(
       "git",
       ["config", "--get", "remote.origin.url"],
       { cwd: root, encoding: "utf8" }
     ).trim();
+    // Remote helpers wrap the real transport as `helper::address`.
+    const origin = configured.replace(/^[a-z][a-z0-9+.-]*::/i, "");
     const scp = /^[a-z][a-z0-9+.-]*:\/\//i.test(origin)
       ? null
       : origin.match(/^[^@\s]+@([^:/\s]+):(.+)$/);
     if (scp) {
-      expectedRepoHost = scp[1].toLowerCase();
-      expectedRepoPath = scp[2];
+      originHost = scp[1].toLowerCase();
+      originPath = scp[2];
     } else {
       const parsed = new URL(origin);
-      expectedRepoHost = parsed.hostname.toLowerCase();
-      expectedRepoPath = parsed.pathname;
+      originHost = parsed.hostname.toLowerCase();
+      originPath = parsed.pathname;
     }
-    expectedRepoPath = expectedRepoPath.replace(/^\//, "").replace(/\.git$/, "");
+    originPath = originPath.replace(/^\//, "").replace(/\.git$/, "");
   } catch {
-    expectedRepoHost = "";
-    expectedRepoPath = "";
+    originHost = "";
+    originPath = "";
   }
-  if (!expectedRepoHost || !expectedRepoPath) {
+  if (
+    !repoHostAliases.has(originHost) ||
+    originPath.toLowerCase() !== repoPath.toLowerCase()
+  ) {
     addFinding(
       findings,
       "package.json",
-      "endpoint_host_source",
-      "Cannot derive the expected repository endpoint from remote.origin.url."
+      "non_canonical_origin",
+      "remote.origin.url must resolve to the canonical publishing repository; a fork or unrelated checkout is not a release source."
     );
-  } else {
-    for (const [label, value, expected] of [
-      [
-        "repository.url",
-        packageJson.repository?.url,
-        `git+https://${expectedRepoHost}/${expectedRepoPath}.git`
-      ],
-      [
-        "bugs.url",
-        packageJson.bugs?.url,
-        `https://${expectedRepoHost}/${expectedRepoPath}/issues`
-      ],
-      [
-        "homepage",
-        packageJson.homepage,
-        `https://${expectedRepoHost}/${expectedRepoPath}#readme`
-      ],
-      // The sponsorship target is a pinned policy constant like the
-      // registry: it deliberately names the maintainer's sponsor page,
-      // not the repository owner.
-      [
-        "funding.url",
-        packageJson.funding?.url,
-        `https://${expectedRepoHost}/sponsors/${sponsorOwner}`
-      ],
-      [
-        "publishConfig.registry",
-        packageJson.publishConfig?.registry,
-        `https://${npmRegistryHost}/`
-      ]
-    ]) {
-      if (value !== expected) {
-        addFinding(
-          findings,
-          "package.json",
-          "endpoint_drift",
-          `package.json ${label} does not match the expected release endpoint.`
-        );
-      }
+  }
+
+  // Every external endpoint the package metadata points at is asserted
+  // against the canonical publishing repository and sponsorship host,
+  // which are pinned constants like the registry: the metadata names
+  // where releases land, not where a contributor cloned from.
+  for (const [label, value, expected] of [
+    [
+      "repository.url",
+      packageJson.repository?.url,
+      `git+https://${repoHost}/${repoPath}.git`
+    ],
+    [
+      "bugs.url",
+      packageJson.bugs?.url,
+      `https://${repoHost}/${repoPath}/issues`
+    ],
+    [
+      "homepage",
+      packageJson.homepage,
+      `https://${repoHost}/${repoPath}#readme`
+    ],
+    // The sponsorship target is a pinned policy constant like the
+    // registry: it deliberately names the maintainer's sponsor page,
+    // not the repository owner.
+    [
+      "funding.url",
+      packageJson.funding?.url,
+      `https://${sponsorHost}/sponsors/${sponsorOwner}`
+    ],
+    [
+      "publishConfig.registry",
+      packageJson.publishConfig?.registry,
+      `https://${npmRegistryHost}/`
+    ]
+  ]) {
+    if (value !== expected) {
+      addFinding(
+        findings,
+        "package.json",
+        "endpoint_drift",
+        `package.json ${label} does not match the expected release endpoint.`
+      );
     }
   }
 
