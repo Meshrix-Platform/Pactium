@@ -113,7 +113,7 @@ async function verifyPackageVersionDocs(findings) {
     );
   }
 
-  if (!new RegExp(`\\|\\s*${escapeRegExp(currentMinorLine)}[^\\n]*\\^22\\.0\\.0[^\\n]*\\^24\\.0\\.0`).test(migration)) {
+  if (!new RegExp(`\\|\\s*${escapeRegExp(currentMinorLine)}[^\\n]*\\^22\\.0\\.0[^\\n]*\\^24\\.0\\.0[^\\n]*\\^26\\.0\\.0`).test(migration)) {
     addFinding(
       findings,
       "docs/MIGRATION.md",
@@ -623,7 +623,7 @@ async function verifyNodeLtsMatrix(findings) {
   const workflow = await readText(".github/workflows/ci.yml");
   const publishWorkflow = await readText(".github/workflows/publish.yml");
   const releaseRules = await readText("docs/RELEASE.md");
-  const supported = ["22", "24"];
+  const supported = ["22", "24", "26"];
   for (const major of supported) {
     const engineRange = String(packageJson.engines?.node || "");
     const declaresMajor = engineRange.includes(`^${major}.`) || engineRange.includes(`>=${major}.`);
@@ -813,7 +813,7 @@ async function main() {
   process.stdout.write(`${JSON.stringify({
     ok: true,
     checked: "pactium-release-readiness",
-    nodeLtsMajors: [22, 24]
+    nodeLtsMajors: [22, 24, 26]
   }, null, 2)}\n`);
 }
 

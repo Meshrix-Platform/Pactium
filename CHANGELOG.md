@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Changed
+
+- Declared Node.js 26 LTS support: `engines.node` widened to `>=22.19.0 <23 || >=24.3.0 <25 || >=26.0.0 <27`, the CI and publish verification matrices gain Node.js 26, and the release-readiness LTS gate checks all three majors.
+
 ### Added
 
 - `docs/protocols/GATE-EVIDENCE-MAPPING.md` specifies the `aor.gate-evidence.v1` payload schema and the bidirectional field mapping between Pactium Checkpoint/Proof Envelope receipts and host gate evidence payloads, aligning timestamps, content digests, execution epoch, and the redacted receipt structure.

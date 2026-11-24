@@ -28,7 +28,7 @@ Meshrix is an independent downstream framework that uses the public `pactium` pa
 
 ### Why does Pactium require Node.js 22+?
 
-Pactium uses modern Node.js APIs (built-in test runner, structured clone, modern crypto) that are stable in Node.js 22 LTS. It also supports Node.js 24 for forward compatibility.
+Pactium uses modern Node.js APIs (built-in test runner, structured clone, modern crypto) that are stable in Node.js 22 LTS. It also supports Node.js 24 and Node.js 26 for forward compatibility.
 
 ### I get `ERR_REQUIRE_ESM` -- what do I do?
 

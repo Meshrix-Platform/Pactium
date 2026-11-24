@@ -46,7 +46,7 @@ The host owns content minimization, authorization, disclosure, retention, and re
 npm install pactium
 ```
 
-Requirements: Node.js 22.19+ or 24.3+, ESM only.
+Requirements: Node.js `>=22.19.0 <23 || >=24.3.0 <25 || >=26.0.0 <27`, ESM only.
 
 ## Quick start
 

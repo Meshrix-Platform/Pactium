@@ -49,7 +49,7 @@ Pactium intentionally does not include automatic migration. Data directories are
 
 | Pactium version | Node.js requirement |
 | --- | --- |
-| 0.8.x | `^22.0.0 \|\| ^24.0.0` |
+| 0.8.x | `^22.0.0 \|\| ^24.0.0 \|\| ^26.0.0` |
 
 Pactium is pure ESM. It cannot be loaded via `require()`. If your project uses CommonJS, use dynamic `import()`:
 

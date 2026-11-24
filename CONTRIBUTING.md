@@ -21,7 +21,7 @@ Look for issues labeled `good first issue` or `help wanted` in [GitHub Issues](h
 
 ### Prerequisites
 
-- Node.js 22.19+ or Node.js 24.3+
+- Node.js 22.19+, Node.js 24.3+, or Node.js 26.0+
 - npm 11.5.1+ (the `devEngines` floor; npm Trusted Publishing through OIDC requires it)
 - Git
 
