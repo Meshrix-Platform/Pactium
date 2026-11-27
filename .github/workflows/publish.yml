@@ -12,7 +12,7 @@ jobs:
   release-source:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - name: Require stable publish source
@@ -45,8 +45,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       published: ${{ steps.registry.outputs.published }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org/
@@ -77,16 +77,17 @@ jobs:
       matrix:
         node-version: [22, 24, 26]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ matrix.node-version }}
           registry-url: https://registry.npmjs.org/
-      # Upgrade npm outside the project tree: the Node 22 image bundles
-      # npm 10, which refuses on devEngines.packageManager before it can
-      # self-upgrade; the OIDC publish floor needs npm >= 11.5.1.
-      # ci.yml's verify job uses the same step — keep both paths aligned.
-      - run: cd "$RUNNER_TEMP" && npm install -g npm@latest
+      # Node 24 and 26 bundle npm >= 11.5.1 natively and require no upgrade.
+      # Node 22 bundles npm 10, which refuses on devEngines.packageManager before
+      # self-upgrade; install an exact pinned npm release outside the tree for
+      # Node 22 only. ci.yml's verify job uses the same step — keep both aligned.
+      - if: matrix.node-version == 22
+        run: cd "$RUNNER_TEMP" && npm install -g npm@11.21.3
       - run: npm ci
       - run: npm run verify:release
 
@@ -100,8 +101,8 @@ jobs:
     env:
       NPM_CONFIG_PROVENANCE: "true"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org/

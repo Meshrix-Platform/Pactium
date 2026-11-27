@@ -121,9 +121,13 @@ export function validateGateEvidence(payload) {
   }
   const checkpoint = payload.proof?.checkpoint;
   if (checkpoint !== undefined) {
-    const required = ["root", "nodeId", "kind"].filter((key) => checkpoint[key] !== undefined);
-    if (required.length !== 3) {
-      failures.push({ field: "proof.checkpoint", code: "incomplete" });
+    if (checkpoint === null || typeof checkpoint !== "object" || Array.isArray(checkpoint)) {
+      failures.push({ field: "proof.checkpoint", code: "bad_type" });
+    } else {
+      const required = ["root", "nodeId", "kind"].filter((key) => checkpoint[key] !== undefined);
+      if (required.length !== 3) {
+        failures.push({ field: "proof.checkpoint", code: "incomplete" });
+      }
     }
   }
   return { ok: failures.length === 0, failures };

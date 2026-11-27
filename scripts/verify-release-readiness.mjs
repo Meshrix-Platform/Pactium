@@ -299,23 +299,33 @@ async function verifyToolingSurface(files, findings) {
   let originHost = "";
   let originPath = "";
   try {
-    const effective = execFileSync(
+    const origin = execFileSync(
       "git",
       ["remote", "get-url", "origin"],
       { cwd: root, encoding: "utf8" }
     ).trim();
-    // Remote helpers wrap the real transport as `helper::address`.
-    const origin = effective.replace(/^[a-z][a-z0-9+.-]*::/i, "");
-    const scp = /^[a-z][a-z0-9+.-]*:\/\//i.test(origin)
-      ? null
-      : origin.match(/^[^@\s]+@([^:/\s]+):(.+)$/);
+    const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(origin);
+    const hasHelper = /^[a-z][a-z0-9+.-]*::/i.test(origin);
+    const scp = !hasScheme && !hasHelper
+      ? origin.match(/^[^@\s]+@([^:/\s]+):(.+)$/)
+      : null;
     if (scp) {
       originHost = scp[1].toLowerCase();
       originPath = scp[2];
-    } else {
+    } else if (hasScheme && !hasHelper) {
       const parsed = new URL(origin);
-      originHost = parsed.hostname.toLowerCase();
-      originPath = parsed.pathname;
+      const protocol = parsed.protocol.toLowerCase();
+      const host = parsed.hostname.toLowerCase();
+      const port = parsed.port;
+      const validHttps = protocol === "https:" && host === repoHost && (port === "" || port === "443");
+      const validSsh =
+        protocol === "ssh:" &&
+        ((host === repoHost && (port === "" || port === "22")) ||
+          (host === `ssh.${repoHost}` && (port === "" || port === "443")));
+      if (validHttps || validSsh) {
+        originHost = host;
+        originPath = parsed.pathname;
+      }
     }
     originPath = originPath.replace(/^\//, "").replace(/\.git$/, "");
   } catch {
@@ -661,7 +671,7 @@ async function verifyPublishWorkflow(findings) {
     [/git merge-base --is-ancestor "\$\{RELEASE_SHA\}" origin\/stable/, "missing_stable_tag_ancestor_gate"],
     [/publish:\s*[^]*needs:\s*\[release-source,\s*package-status,\s*verify\]/, "missing_publish_verify_dependency"],
     [/id-token:\s*write/, "missing_oidc_permission"],
-    [/npm install -g npm@latest/, "missing_current_npm_cli"],
+    [/npm install -g npm@\d+\.\d+\.\d+/, "missing_pinned_npm_cli"],
     [/npm run verify:release/, "missing_release_gate_before_publish"],
     [/NPM_CONFIG_PROVENANCE:\s*["']?true["']?/, "missing_provenance_config"],
     [/npm publish --access public/, "missing_public_publish_command"]
@@ -670,6 +680,14 @@ async function verifyPublishWorkflow(findings) {
     if (!pattern.test(workflow)) {
       addFinding(findings, ".github/workflows/publish.yml", reason, "Publish workflow must use npm Trusted Publishing with provenance after the release gate passes.");
     }
+  }
+  if (/npm@latest\b/i.test(workflow)) {
+    addFinding(
+      findings,
+      ".github/workflows/publish.yml",
+      "mutable_npm_cli_install",
+      "Publish workflow must pin an exact npm version rather than installing mutable npm@latest."
+    );
   }
   if (/NODE_AUTH_TOKEN|NPM_TOKEN|_authToken/i.test(workflow)) {
     addFinding(
