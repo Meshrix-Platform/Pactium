@@ -6,14 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
-### Changed
+## [0.8.5] - 2026-11-27
 
-- Declared Node.js 26 LTS support: `engines.node` widened to `>=22.19.0 <23 || >=24.3.0 <25 || >=26.0.0 <27`, the CI and publish verification matrices gain Node.js 26, and the release-readiness LTS gate checks all three majors.
+Declare Node.js 26 LTS support and specify gate evidence payload mapping.
 
 ### Added
 
 - `docs/protocols/GATE-EVIDENCE-MAPPING.md` specifies the `aor.gate-evidence.v1` payload schema and the bidirectional field mapping between Pactium Checkpoint/Proof Envelope receipts and host gate evidence payloads, aligning timestamps, content digests, execution epoch, and the redacted receipt structure.
 - `examples/gate-evidence-mapping.mjs` ships the reference implementation: envelope-to-evidence projection, evidence-to-receipt write input, locator extraction, payload digest, and schema validation.
+
+### Changed
+
+- Declared Node.js 26 LTS support: `engines.node` widened to `>=22.19.0 <23 || >=24.3.0 <25 || >=26.0.0 <27`, the CI and publish verification matrices gain Node.js 26, and the release-readiness LTS gate checks all three majors.
 
 ## [0.8.4] - 2026-10-24
 
@@ -327,6 +331,7 @@ This is the first public release of Pactium as a proof-first protocol substrate.
 - Ed25519 signing support for Ledger Heads
 - Signed head verification with verifier manifest validation
 
+[0.8.5]: https://github.com/Meshrix-Platform/Pactium/releases/tag/v0.8.5
 [0.8.4]: https://github.com/Meshrix-Platform/Pactium/releases/tag/v0.8.4
 [0.8.3]: https://github.com/Meshrix-Platform/Pactium/releases/tag/v0.8.3
 [0.8.2]: https://github.com/Meshrix-Platform/Pactium/releases/tag/v0.8.2
